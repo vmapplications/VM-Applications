@@ -1,0 +1,494 @@
+{% extends 'base.html' %}
+
+{% block title %}New Application - VM Applications{% endblock %}
+
+{% block extra_css %}
+<style>
+    .step {
+        display: none;
+    }
+    .step.active {
+        display: block;
+    }
+    .step-indicator {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 30px;
+    }
+    .step-indicator .step-item {
+        flex: 1;
+        text-align: center;
+        padding: 10px;
+        background-color: #e9ecef;
+        margin: 0 5px;
+        border-radius: 5px;
+        font-weight: 500;
+    }
+    .step-indicator .step-item.active {
+        background-color: var(--primary-green);
+        color: white;
+    }
+    .step-indicator .step-item.completed {
+        background-color: var(--gold);
+        color: var(--primary-green);
+    }
+    .university-card {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .university-card:hover {
+        border-color: var(--primary-green);
+        box-shadow: 0 2px 8px rgba(27, 94, 71, 0.2);
+    }
+    .university-card.selected {
+        border-color: var(--primary-green);
+        background-color: rgba(27, 94, 71, 0.1);
+    }
+    .document-section {
+        background-color: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+    }
+    .payment-method-card {
+        border: 2px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+    .payment-method-card:hover {
+        border-color: var(--primary-green);
+    }
+    .payment-method-card.selected {
+        border-color: var(--primary-green);
+        background-color: rgba(27, 94, 71, 0.1);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="mb-4" style="color: var(--primary-green);">University Application</h1>
+
+<div class="step-indicator">
+    <div class="step-item active" data-step="1">
+        <i class="fas fa-user"></i><br>Personal Details
+    </div>
+    <div class="step-item" data-step="2">
+        <i class="fas fa-file-upload"></i><br>Documents
+    </div>
+    <div class="step-item" data-step="3">
+        <i class="fas fa-graduation-cap"></i><br>Universities
+    </div>
+    <div class="step-item" data-step="4">
+        <i class="fas fa-credit-card"></i><br>Payment
+    </div>
+</div>
+
+<form id="applicationForm" method="POST" enctype="multipart/form-data">
+    <!-- Step 1: Personal Details -->
+    <div class="step active" data-step="1">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary-green); color: white;">
+                <h5 class="mb-0">Step 1: Personal Details</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="mb-3">
+                            <label for="title" class="form-label">Title</label>
+                            <select class="form-select" id="title" name="title" required>
+                                <option value="">Select Title</option>
+                                <option value="Mr">Mr</option>
+                                <option value="Ms">Ms</option>
+                                <option value="Mrs">Mrs</option>
+                                <option value="Dr">Dr</option>
+                                <option value="Prof">Prof</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="full_name" class="form-label">Full Name</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" value="{{ current_user.full_name or '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="mb-3">
+                            <label for="surname" class="form-label">Surname</label>
+                            <input type="text" class="form-control" id="surname" name="surname" value="{{ current_user.surname or '' }}" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="id_number" class="form-label">ID Number</label>
+                            <input type="text" class="form-control" id="id_number" name="id_number" value="{{ current_user.id_number or '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="marital_status" class="form-label">Marital Status</label>
+                            <select class="form-select" id="marital_status" name="marital_status" required>
+                                <option value="">Select Status</option>
+                                <option value="Single">Single</option>
+                                <option value="Married">Married</option>
+                                <option value="Divorced">Divorced</option>
+                                <option value="Widowed">Widowed</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Cell Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" value="{{ current_user.phone or '' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="email_display" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="email_display" value="{{ current_user.email }}" disabled>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="proof_of_address" class="form-label">Proof of Address</label>
+                    <textarea class="form-control" id="proof_of_address" name="proof_of_address" rows="3" placeholder="Enter your address" required>{{ current_user.proof_of_address or '' }}</textarea>
+                </div>
+
+                <hr>
+                <h5 style="color: var(--primary-green);">Guardian Details (if applicable)</h5>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="guardian_name" class="form-label">Guardian Full Name</label>
+                            <input type="text" class="form-control" id="guardian_name" name="guardian_name" value="{{ current_user.guardian_name or '' }}">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="guardian_phone" class="form-label">Guardian Phone Number</label>
+                            <input type="tel" class="form-control" id="guardian_phone" name="guardian_phone" value="{{ current_user.guardian_phone or '' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label for="guardian_email" class="form-label">Guardian Email</label>
+                            <input type="email" class="form-control" id="guardian_email" name="guardian_email" value="{{ current_user.guardian_email or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 2: Documents -->
+    <div class="step" data-step="2">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary-green); color: white;">
+                <h5 class="mb-0">Step 2: Upload Documents</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> All documents except Proof of Address must be certified copies.
+                </div>
+
+                <div class="document-section">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-8">
+                            <h6><i class="fas fa-file-pdf"></i> Matric Certificate / NSC Statement</h6>
+                            <small class="text-muted">Must be certified</small>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="file" class="form-control" name="matric_certificate" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="document-section">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-8">
+                            <h6><i class="fas fa-id-card"></i> ID Copy</h6>
+                            <small class="text-muted">Must be certified</small>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="file" class="form-control" name="id_copy" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="document-section">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-8">
+                            <h6><i class="fas fa-id-card"></i> Guardian ID Copy</h6>
+                            <small class="text-muted">Must be certified</small>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="file" class="form-control" name="guardian_id_copy" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="document-section">
+                    <div class="row align-items-center mb-3">
+                        <div class="col-md-8">
+                            <h6><i class="fas fa-home"></i> Proof of Address</h6>
+                            <small class="text-muted">Utility bill or similar document (Not required to be certified)</small>
+                        </div>
+                        <div class="col-md-4">
+                            <input type="file" class="form-control" name="nsc_statement" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> You can skip document upload for now and upload them later when they are certified.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 3: Universities and Courses -->
+    <div class="step" data-step="3">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary-green); color: white;">
+                <h5 class="mb-0">Step 3: Select Universities & Courses</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> You can select maximum 3 universities with up to 2 courses per university.
+                </div>
+
+                <div id="universitiesContainer">
+                    <!-- Universities will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Step 4: Payment -->
+    <div class="step" data-step="4">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary-green); color: white;">
+                <h5 class="mb-0">Step 4: Payment - Application Fee R{{ 150 }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> <strong>Note:</strong> Payment must be made immediately. This is a required step before submitting your application.
+                </div>
+
+                <h5 style="color: var(--primary-green);">Payment Method: Direct Deposit</h5>
+                
+                <div id="bankDetailsContainer" class="mt-4">
+                    <!-- Bank details will be loaded here -->
+                </div>
+
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h6 style="color: var(--primary-green);">Bank Reference</h6>
+                        <p class="text-muted">Enter the reference number or transaction ID from your bank statement</p>
+                        <input type="text" class="form-control" name="bank_reference" id="bank_reference" placeholder="e.g., REF123456" required>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="mt-4 d-flex justify-content-between">
+        <button type="button" class="btn btn-outline-secondary" id="prevBtn" style="display:none;">
+            <i class="fas fa-arrow-left"></i> Previous
+        </button>
+        <button type="button" class="btn btn-primary" id="nextBtn">
+            Next <i class="fas fa-arrow-right"></i>
+        </button>
+        <button type="submit" class="btn btn-success" id="submitBtn" style="display:none;">
+            <i class="fas fa-check"></i> Submit Application
+        </button>
+    </div>
+</form>
+
+<script>
+let currentStep = 1;
+const totalSteps = 4;
+
+function showStep(step) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector(`.step[data-step="${step}"]`).classList.add('active');
+    
+    document.querySelectorAll('.step-item').forEach(item => {
+        item.classList.remove('active', 'completed');
+    });
+    
+    for (let i = 1; i < step; i++) {
+        document.querySelector(`.step-item[data-step="${i}"]`).classList.add('completed');
+    }
+    document.querySelector(`.step-item[data-step="${step}"]`).classList.add('active');
+    
+    document.getElementById('prevBtn').style.display = step === 1 ? 'none' : 'block';
+    document.getElementById('nextBtn').style.display = step === totalSteps ? 'none' : 'block';
+    document.getElementById('submitBtn').style.display = step === totalSteps ? 'block' : 'none';
+    
+    if (step === 3) loadUniversities();
+    if (step === 4) loadBankDetails();
+}
+
+function loadUniversities() {
+    fetch('{{ url_for("get_universities") }}')
+        .then(r => r.json())
+        .then(universities => {
+            const container = document.getElementById('universitiesContainer');
+            container.innerHTML = '';
+            
+            universities.forEach((uni, idx) => {
+                const card = document.createElement('div');
+                card.className = 'university-card';
+                card.innerHTML = `
+                    <div class="row align-items-start">
+                        <div class="col-md-8">
+                            <h6 style="color: var(--primary-green);"><strong>${uni.name}</strong></h6>
+                            <p class="mb-2">
+                                <small>Minimum APS: <strong>${uni.min_aps}</strong></small><br>
+                                <small>Application Fee: <strong>R${uni.application_fee}</strong></small>
+                            </p>
+                            <div class="mt-2">
+                                <label><input type="checkbox" class="university-checkbox" value="${uni.name}" onchange="toggleCourses(this)"> Select this university</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div id="courses-${idx}" style="display:none;">
+                                <label class="form-label">Select Courses (Max 2):</label>
+                                <div class="course-list">
+                                    ${uni.courses.map((course, cIdx) => `
+                                        <div class="form-check">
+                                            <input class="form-check-input course-checkbox" type="checkbox" name="courses_${uni.name}[]" value="${course.name}" id="course-${idx}-${cIdx}" ${!course.spaces_available ? 'disabled' : ''} onchange="limitCourses(this)">
+                                            <label class="form-check-label" for="course-${idx}-${cIdx}">
+                                                ${course.name} ${!course.spaces_available ? '(No spaces)' : '(Available)'}
+                                            </label>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        });
+}
+
+function toggleCourses(checkbox) {
+    const uniName = checkbox.value;
+    const universities = document.querySelectorAll('.university-checkbox');
+    const selectedCount = Array.from(universities).filter(c => c.checked).length;
+    
+    if (selectedCount > 3) {
+        checkbox.checked = false;
+        alert('You can select maximum 3 universities');
+        return;
+    }
+    
+    const uniIndex = Array.from(universities).indexOf(checkbox);
+    const coursesDiv = document.getElementById(`courses-${uniIndex}`);
+    coursesDiv.style.display = checkbox.checked ? 'block' : 'none';
+    
+    if (!checkbox.checked) {
+        document.querySelectorAll(`input[name="courses_${uniName}[]"]:checked`).forEach(c => c.checked = false);
+    }
+}
+
+function limitCourses(checkbox) {
+    const uniName = checkbox.value.split('[')[0];
+    const courseCheckboxes = document.querySelectorAll(`input[name="courses_${checkbox.name.match(/courses_(.+?)\[\]/)[1]}[]"]:checked`);
+    
+    if (courseCheckboxes.length > 2) {
+        checkbox.checked = false;
+        alert('You can select maximum 2 courses per university');
+    }
+}
+
+function loadBankDetails() {
+    // Bank details will be fetched from admin settings
+    const container = document.getElementById('bankDetailsContainer');
+    container.innerHTML = `
+        <div class="alert alert-info">
+            <p><strong>Bank Transfer Details:</strong></p>
+            <p>Bank details will be displayed here after admin configuration.</p>
+        </div>
+    `;
+}
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+    if (validateStep(currentStep)) {
+        currentStep++;
+        showStep(currentStep);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+});
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+    currentStep--;
+    showStep(currentStep);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+function validateStep(step) {
+    const stepElement = document.querySelector(`.step[data-step="${step}"]`);
+    const inputs = stepElement.querySelectorAll('[required]');
+    
+    for (let input of inputs) {
+        if (!input.disabled && !input.value) {
+            alert('Please fill in all required fields');
+            return false;
+        }
+    }
+    
+    if (step === 3) {
+        const selectedUniversities = document.querySelectorAll('.university-checkbox:checked');
+        if (selectedUniversities.length === 0) {
+            alert('Please select at least one university');
+            return false;
+        }
+    }
+    
+    return true;
+}
+
+document.getElementById('applicationForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (validateStep(currentStep)) {
+        const formData = new FormData(document.getElementById('applicationForm'));
+        
+        // Add hidden step field
+        formData.append('step', '4');
+        
+        fetch(window.location.href, {
+            method: 'POST',
+            body: formData
+        }).then(r => r.text()).then(html => {
+            if (html.includes('success')) {
+                alert('Application submitted successfully!');
+                window.location.href = '{{ url_for("dashboard") }}';
+            }
+        });
+    }
+});
+
+showStep(currentStep);
+</script>
+{% endblock %}

@@ -1,0 +1,290 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Panel - VM Applications{% endblock %}
+
+{% block extra_css %}
+<style>
+    .admin-tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #e9ecef;
+    }
+    .admin-tab {
+        padding: 10px 20px;
+        cursor: pointer;
+        border: none;
+        background: none;
+        font-size: 16px;
+        color: #666;
+        border-bottom: 3px solid transparent;
+        transition: all 0.3s;
+    }
+    .admin-tab.active {
+        color: var(--primary-green);
+        border-bottom-color: var(--primary-green);
+    }
+    .tab-content {
+        display: none;
+    }
+    .tab-content.active {
+        display: block;
+    }
+    .application-row {
+        border-left: 4px solid var(--primary-green);
+        padding: 15px;
+        margin-bottom: 15px;
+        background-color: #f8f9fa;
+        border-radius: 5px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 style="color: var(--primary-green);">Admin Panel</h1>
+    <a href="{{ url_for('bank_details') }}" class="btn btn-primary">
+        <i class="fas fa-cog"></i> Bank Settings
+    </a>
+</div>
+
+<div class="admin-tabs">
+    <button class="admin-tab active" onclick="showTab('applications')">
+        <i class="fas fa-file-alt"></i> Applications
+    </button>
+    <button class="admin-tab" onclick="showTab('payments')">
+        <i class="fas fa-money-bill"></i> Payments
+    </button>
+    <button class="admin-tab" onclick="showTab('students')">
+        <i class="fas fa-users"></i> Students
+    </button>
+</div>
+
+<!-- Applications Tab -->
+<div id="applications" class="tab-content active">
+    <div class="card">
+        <div class="card-header" style="background-color: var(--primary-green); color: white;">
+            <h5 class="mb-0">Application Management</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background-color: #f8f9fa;">
+                        <tr>
+                            <th>Student</th>
+                            <th>University</th>
+                            <th>Course</th>
+                            <th>Status</th>
+                            <th>Payment Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                            <tr>
+                                <td><strong>{{ app.user.full_name or 'N/A' }}</strong><br><small class="text-muted">{{ app.user.email }}</small></td>
+                                <td>{{ app.university }}</td>
+                                <td>{{ app.course }}</td>
+                                <td>
+                                    {% if app.status == 'Submitted' %}
+                                        <span class="badge bg-success">{{ app.status }}</span>
+                                    {% elif app.status == 'Pending' %}
+                                        <span class="badge bg-warning">{{ app.status }}</span>
+                                    {% elif app.status == 'Under Review' %}
+                                        <span class="badge bg-info">{{ app.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ app.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.payment_status == 'Verified' %}
+                                        <span class="badge bg-success">{{ app.payment_status }}</span>
+                                    {% elif app.payment_status == 'Pending Verification' %}
+                                        <span class="badge bg-warning">{{ app.payment_status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ app.payment_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ app.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td>
+                                    <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#detailsModal-{{ app.id }}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </td>
+                            </tr>
+
+                            <!-- Details Modal -->
+                            <div class="modal fade" id="detailsModal-{{ app.id }}" tabindex="-1">
+                                <div class="modal-dialog modal-lg">
+                                    <div class="modal-content">
+                                        <div class="modal-header" style="background-color: var(--primary-green); color: white;">
+                                            <h5 class="modal-title">Application Details</h5>
+                                            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <h6 style="color: var(--primary-green);">Student Information</h6>
+                                            <p>
+                                                <strong>Name:</strong> {{ app.user.full_name or 'N/A' }} {{ app.user.surname or '' }}<br>
+                                                <strong>Email:</strong> {{ app.user.email }}<br>
+                                                <strong>Phone:</strong> {{ app.user.phone or 'N/A' }}<br>
+                                                <strong>ID Number:</strong> {{ app.user.id_number or 'N/A' }}
+                                            </p>
+
+                                            <hr>
+                                            <h6 style="color: var(--primary-green);">Application Details</h6>
+                                            <p>
+                                                <strong>University:</strong> {{ app.university }}<br>
+                                                <strong>Course:</strong> {{ app.course }}<br>
+                                                <strong>Status:</strong> {{ app.status }}<br>
+                                                <strong>Application Fee:</strong> R{{ app.application_fee }}
+                                            </p>
+
+                                            <hr>
+                                            <h6 style="color: var(--primary-green);">Payment Information</h6>
+                                            <p>
+                                                <strong>Payment Status:</strong> {{ app.payment_status }}<br>
+                                                {% if app.bank_reference %}
+                                                    <strong>Bank Reference:</strong> {{ app.bank_reference }}<br>
+                                                {% endif %}
+                                                {% if app.payment_proof %}
+                                                    <strong>Payment Proof:</strong> <a href="{{ url_for('download_upload', filename=app.payment_proof.split('/')[-1]) }}" class="btn btn-sm btn-primary">Download</a>
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payments Tab -->
+<div id="payments" class="tab-content">
+    <div class="card">
+        <div class="card-header" style="background-color: var(--primary-green); color: white;">
+            <h5 class="mb-0">Payment Verification</h5>
+        </div>
+        <div class="card-body">
+            {% set pending_payments = applications|selectattr('payment_status', 'equalto', 'Pending Verification')|list %}
+            
+            {% if pending_payments %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i> {{ pending_payments|length }} payment(s) awaiting verification
+                </div>
+                
+                {% for app in pending_payments %}
+                    <div class="application-row">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>{{ app.user.full_name or 'N/A' }}</strong> ({{ app.user.email }})</p>
+                                <p><small class="text-muted">{{ app.university }} - {{ app.course }}</small></p>
+                                <p><strong>Fee Amount:</strong> R{{ app.application_fee }}</p>
+                                {% if app.bank_reference %}
+                                    <p><strong>Bank Reference:</strong> {{ app.bank_reference }}</p>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 text-end">
+                                {% if app.payment_proof %}
+                                    <a href="{{ url_for('download_upload', filename=app.payment_proof.split('/')[-1]) }}" class="btn btn-sm btn-info mb-2">
+                                        <i class="fas fa-file-download"></i> View Proof
+                                    </a><br>
+                                {% endif %}
+                                <button class="btn btn-success btn-sm me-2" onclick="verifyPayment({{ app.id }}, true)">
+                                    <i class="fas fa-check"></i> Verify
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="verifyPayment({{ app.id }}, false)">
+                                    <i class="fas fa-times"></i> Reject
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> No pending payments to verify
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Students Tab -->
+<div id="students" class="tab-content">
+    <div class="card">
+        <div class="card-header" style="background-color: var(--primary-green); color: white;">
+            <h5 class="mb-0">Student Management</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead style="background-color: #f8f9fa;">
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>APS Score</th>
+                            <th>Applications</th>
+                            <th>Payment Status</th>
+                            <th>Joined</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                            <tr>
+                                <td><strong>{{ user.full_name or 'N/A' }}</strong></td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone or 'N/A' }}</td>
+                                <td>{{ user.aps_score or 'N/A' }}</td>
+                                <td>{{ user.applications|length }}</td>
+                                <td>
+                                    {% if user.payment_verified %}
+                                        <span class="badge bg-success">Verified</span>
+                                    {% elif user.paid %}
+                                        <span class="badge bg-warning">Pending</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Not Paid</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ user.created_at.strftime('%Y-%m-%d') }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function showTab(tabName) {
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.admin-tab').forEach(btn => btn.classList.remove('active'));
+    
+    document.getElementById(tabName).classList.add('active');
+    event.target.classList.add('active');
+}
+
+function verifyPayment(appId, verified) {
+    if (confirm(`Are you sure you want to ${verified ? 'verify' : 'reject'} this payment?`)) {
+        fetch(`{{ url_for('verify_payment', app_id='') }}${appId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `verified=${verified}`
+        }).then(r => r.json()).then(data => {
+            alert(data.message);
+            location.reload();
+        });
+    }
+}
+</script>
+{% endblock %}
