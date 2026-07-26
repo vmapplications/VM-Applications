@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - VM Applications{% endblock %}
+
+{% block content %}
+<div class="row align-items-center mb-5">
+    <div class="col-md-6">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="VM Applications" style="max-width: 100%; height: auto;">
+    </div>
+    <div class="col-md-6">
+        <h1 class="mb-4" style="color: var(--primary-green);">Welcome to VM Applications</h1>
+        <p class="lead">Your trusted partner in securing university admission to South Africa's leading institutions.</p>
+        <p>We provide comprehensive application support including:</p>
+        <ul class="list-unstyled">
+            <li><i class="fas fa-check" style="color: var(--gold);"></i> APS Score Calculator</li>
+            <li><i class="fas fa-check" style="color: var(--gold);"></i> University Matching</li>
+            <li><i class="fas fa-check" style="color: var(--gold);"></i> Document Management</li>
+            <li><i class="fas fa-check" style="color: var(--gold);"></i> Application Tracking</li>
+        </ul>
+        <div class="mt-4">
+            {% if not current_user.is_authenticated %}
+                <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg me-2">Get Started</a>
+                <a href="{{ url_for('calculator') }}" class="btn btn-outline-primary btn-lg">Calculate APS</a>
+            {% else %}
+                <a href="{{ url_for('new_application') }}" class="btn btn-primary btn-lg me-2">Start Application</a>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-outline-primary btn-lg">My Dashboard</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<hr style="border-color: var(--gold);" class="my-5">
+
+<div class="row mt-5">
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-calculator fa-3x" style="color: var(--gold);"></i>
+                <h5 class="card-title mt-3" style="color: var(--primary-green);">APS Calculator</h5>
+                <p class="card-text">Calculate your APS score based on your subjects and percentages</p>
+                <a href="{{ url_for('calculator') }}" class="btn btn-primary">Use Calculator</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-university fa-3x" style="color: var(--gold);"></i>
+                <h5 class="card-title mt-3" style="color: var(--primary-green);">Browse Universities</h5>
+                <p class="card-text">Explore 13 leading South African universities and their requirements</p>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_application') }}" class="btn btn-primary">Browse Now</a>
+                {% else %}
+                    <a href="{{ url_for('login') }}" class="btn btn-primary">Login to Browse</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-4">
+        <div class="card text-center">
+            <div class="card-body">
+                <i class="fas fa-file-upload fa-3x" style="color: var(--gold);"></i>
+                <h5 class="card-title mt-3" style="color: var(--primary-green);">Manage Documents</h5>
+                <p class="card-text">Upload and manage your application documents securely</p>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('new_application') }}" class="btn btn-primary">Manage</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">Register Now</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

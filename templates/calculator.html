@@ -1,0 +1,151 @@
+{% extends 'base.html' %}
+
+{% block title %}APS Calculator - VM Applications{% endblock %}
+
+{% block extra_css %}
+<style>
+    .subject-row {
+        background-color: #f8f9fa;
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 5px;
+        border-left: 4px solid var(--primary-green);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h1 class="mb-4" style="color: var(--primary-green);">APS Score Calculator</h1>
+        
+        <div class="card">
+            <div class="card-body">
+                <form id="apsForm">
+                    <div id="subjectsContainer">
+                        <!-- Subjects will be added here -->
+                    </div>
+                    
+                    <div class="mb-3">
+                        <button type="button" class="btn btn-outline-primary" id="addSubjectBtn">
+                            <i class="fas fa-plus"></i> Add Subject
+                        </button>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100">
+                        Calculate APS Score
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <div id="resultContainer" style="display:none;" class="mt-4">
+            <div class="card">
+                <div class="card-body">
+                    <h3 style="color: var(--primary-green);">Your Results</h3>
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="text-center p-4" style="background-color: #f8f9fa; border-radius: 10px;">
+                                <p class="text-muted">Total APS Score</p>
+                                <h1 id="apsResult" style="color: var(--gold);">0</h1>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 style="color: var(--primary-green);">Qualifying Universities</h5>
+                            <div id="universitiesList" class="list-group">
+                                <!-- Universities will be listed here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let subjectCount = 0;
+
+function addSubject() {
+    subjectCount++;
+    const container = document.getElementById('subjectsContainer');
+    const subjectRow = document.createElement('div');
+    subjectRow.className = 'subject-row';
+    subjectRow.innerHTML = `
+        <div class="row align-items-end">
+            <div class="col-md-6">
+                <label class="form-label">Subject Name</label>
+                <input type="text" class="form-control subject-name" placeholder="e.g., Mathematics" required>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Percentage</label>
+                <input type="number" class="form-control subject-percentage" placeholder="0-100" min="0" max="100" required>
+            </div>
+            <div class="col-md-2">
+                <button type="button" class="btn btn-danger btn-sm w-100" onclick="this.parentElement.parentElement.parentElement.remove(); subjectCount--;">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+    `;
+    container.appendChild(subjectRow);
+}
+
+document.getElementById('addSubjectBtn').addEventListener('click', addSubject);
+
+// Add initial subjects
+addSubject();
+addSubject();
+
+document.getElementById('apsForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const subjects = [];
+    document.querySelectorAll('.subject-row').forEach(row => {
+        const name = row.querySelector('.subject-name').value;
+        const percentage = row.querySelector('.subject-percentage').value;
+        if (name && percentage) {
+            subjects.push({ subject: name, percentage: percentage });
+        }
+    });
+    
+    if (subjects.length === 0) {
+        alert('Please add at least one subject');
+        return;
+    }
+    
+    const response = await fetch('{{ url_for("calculate_aps") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ subjects: subjects })
+    });
+    
+    const data = await response.json();
+    
+    document.getElementById('apsResult').textContent = data.total_aps;
+    
+    const universitiesList = document.getElementById('universitiesList');
+    universitiesList.innerHTML = '';
+    
+    if (data.universities.length > 0) {
+        data.universities.forEach(uni => {
+            const item = document.createElement('a');
+            item.href = '#';
+            item.className = 'list-group-item list-group-item-action';
+            item.innerHTML = `
+                <strong>${uni.name}</strong> (Min APS: ${uni.min_aps})
+                <br>
+                <small class="text-muted">Application Fee: R${uni.application_fee}</small>
+            `;
+            universitiesList.appendChild(item);
+        });
+    } else {
+        universitiesList.innerHTML = '<div class="alert alert-warning">No qualifying universities found</div>';
+    }
+    
+    document.getElementById('resultContainer').style.display = 'block';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - VM Applications{% endblock %}
+
+{% block content %}
+<h1 class="mb-4" style="color: var(--primary-green);">My Dashboard</h1>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">APS Score</h6>
+                <h2 style="color: var(--primary-green);">{{ current_user.aps_score or 0 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Active Applications</h6>
+                <h2 style="color: var(--gold);">{{ applications|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Documents Uploaded</h6>
+                <h2 style="color: var(--primary-green);">{{ documents|length }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted">Payment Status</h6>
+                {% if current_user.payment_verified %}
+                    <span class="badge bg-success">Verified</span>
+                {% elif current_user.paid %}
+                    <span class="badge bg-warning">Pending</span>
+                {% else %}
+                    <span class="badge bg-danger">Not Paid</span>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header" style="background-color: var(--primary-green); color: white;">
+                <h5 class="mb-0">My Applications</h5>
+            </div>
+            <div class="card-body">
+                {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>University</th>
+                                    <th>Course</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                    <tr>
+                                        <td>{{ app.university }}</td>
+                                        <td>{{ app.course }}</td>
+                                        <td>
+                                            {% if app.status == 'Submitted' %}
+                                                <span class="badge bg-success">{{ app.status }}</span>
+                                            {% elif app.status == 'Pending' %}
+                                                <span class="badge bg-warning">{{ app.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ app.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No applications yet</p>
+                    <a href="{{ url_for('new_application') }}" class="btn btn-primary">Create Application</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--primary-green); color: white;">
+                <h5 class="mb-0">My Documents</h5>
+            </div>
+            <div class="card-body">
+                {% if documents %}
+                    <div class="list-group">
+                        {% for doc in documents %}
+                            <div class="list-group-item">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ doc.document_type|replace('_', ' ')|title }}</h6>
+                                        <small class="text-muted">Uploaded: {{ doc.uploaded_at.strftime('%Y-%m-%d') }}</small>
+                                    </div>
+                                    {% if doc.is_certified %}
+                                        <span class="badge bg-success">Certified</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Not Certified</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted">No documents uploaded yet</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
